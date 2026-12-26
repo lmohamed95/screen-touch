@@ -1,4 +1,4 @@
-"""Phase 2: hand tracking, calibration and cursor movement. No clicks yet."""
+"""Hand tracking, calibration, cursor movement, click and drag."""
 
 from __future__ import annotations
 
@@ -13,7 +13,8 @@ import cv2
 from . import debug_view, permissions
 from .calibration import Calibration, run_calibration
 from .cameras import pick_camera
-from .cursor import Mouse, OneEuroFilter
+from .cursor import OneEuroFilter, make_mouse
+from .gestures import ClickDrag
 from .pinch import PinchDetector, pinch_point, pinch_ratio
 from .prompts import ask_yes_no
 from .screens import Screen, pick_screen
@@ -130,7 +131,7 @@ def main() -> int:
         calibration = setup_calibration(cap, camera_name, frame_size, screen, interactive)
     settings.save()
 
-    mouse = None if args.no_mouse else Mouse()
+    mouse = None if args.no_mouse else make_mouse()
     mouse_ok = mouse is not None and mouse_allowed()
     if mouse is not None and calibration is not None and not mouse_ok and IS_MAC:
         macos.request_accessibility()  # shows the system prompt
@@ -139,6 +140,7 @@ def main() -> int:
     tracker = HandTracker()
     detector = PinchDetector(settings)
     smoother = OneEuroFilter()
+    gesture = ClickDrag(mouse, settings) if mouse is not None else None
     window = None if args.no_window else debug_view.DebugWindow(settings)
     history: deque[float | None] = deque(maxlen=180)
 
@@ -166,25 +168,31 @@ def main() -> int:
             pts = None
             ratio = None
             if paused:
-                detector.reset()
+                event = detector.reset()
             else:
                 crop = calibration.crop() if calibration is not None else None
                 pts = tracker.detect(frame, crop)
                 ratio = pinch_ratio(pts) if pts is not None else None
-                detector.update(ratio)
+                event = detector.update(ratio)
             history.append(ratio)
 
-            # Cursor: follow the pinch point while it is over the screen.
-            target = None
+            # Cursor: the smoothed pinch point, while it is over the screen.
+            cursor = None
             if calibration is not None and pts is not None:
                 target = calibration.clamp(*calibration.to_screen(pinch_point(pts)))
-            if target is None:
+                if target is not None:
+                    smoother.min_cutoff = 2.0 / settings.smoothing
+                    x, y = smoother(target, now)
+                    cursor = (float(x), float(y))
+            if cursor is None:
                 smoother.reset()
-            else:
-                smoother.min_cutoff = 2.0 / settings.smoothing
-                x, y = smoother(target, now)
+
+            # Mouse: move, click and drag.
+            if gesture is not None:
                 if mouse_ok:
-                    mouse.move(x, y)
+                    gesture.update(cursor, event, now)
+                else:
+                    gesture.cancel()
 
             dt = now - last_time
             last_time = now
@@ -201,6 +209,10 @@ def main() -> int:
                 status, status_ok = "MOUSE OFF (--no-mouse)", False
             elif not mouse_ok:
                 status, status_ok = "MOUSE BLOCKED - allow Accessibility", False
+            elif gesture.state == "pressed":
+                status, status_ok = "BUTTON DOWN (click or drag)", True
+            elif gesture.state == "dragging":
+                status, status_ok = "DRAGGING", True
             else:
                 status, status_ok = "CURSOR ON", True
 
@@ -216,6 +228,9 @@ def main() -> int:
                 if key in KEY_PAUSE:
                     paused = not paused
                 if key in KEY_RECALIBRATE and screen is not None:
+                    if gesture is not None:
+                        gesture.cancel()
+                    detector.reset()
                     calibration = run_calibration(cap, camera_name, screen) or calibration
                     smoother.reset()
                     last_time = time.perf_counter()
@@ -231,6 +246,8 @@ def main() -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        if gesture is not None:
+            gesture.cancel()  # never leave the button held down
         cap.release()
         tracker.close()
         cv2.destroyAllWindows()

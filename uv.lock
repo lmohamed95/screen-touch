@@ -1220,10 +1220,10 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "evdev", version = "1.9.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and 'linux' in sys_platform" },
     { name = "evdev", version = "2.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and 'linux' in sys_platform" },
-    { name = "pyobjc-framework-applicationservices", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-applicationservices", version = "13.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-quartz", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and sys_platform == 'darwin'" },
-    { name = "pyobjc-framework-quartz", version = "13.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-applicationservices", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_version < '0'" },
+    { name = "pyobjc-framework-applicationservices", version = "13.1", source = { registry = "https://pypi.org/simple" }, marker = "python_version < '0'" },
+    { name = "pyobjc-framework-quartz", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_version < '0'" },
+    { name = "pyobjc-framework-quartz", version = "13.1", source = { registry = "https://pypi.org/simple" }, marker = "python_version < '0'" },
     { name = "python-xlib", marker = "'linux' in sys_platform" },
     { name = "six" },
 ]
@@ -1529,7 +1529,9 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "opencv-contrib-python" },
-    { name = "pynput" },
+    { name = "pynput", marker = "sys_platform != 'darwin'" },
+    { name = "pyobjc-framework-applicationservices", version = "12.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-applicationservices", version = "13.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and sys_platform == 'darwin'" },
     { name = "screeninfo", version = "0.8.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11' and sys_platform != 'darwin'" },
     { name = "screeninfo", version = "0.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11' and sys_platform != 'darwin'" },
 ]
@@ -1544,7 +1546,8 @@ requires-dist = [
     { name = "mediapipe", specifier = ">=1.5,<2" },
     { name = "numpy" },
     { name = "opencv-contrib-python", specifier = ">=4.10" },
-    { name = "pynput", specifier = ">=1.8.2" },
+    { name = "pynput", marker = "sys_platform != 'darwin'", specifier = ">=1.8.2" },
+    { name = "pyobjc-framework-applicationservices", marker = "sys_platform == 'darwin'", specifier = ">=11" },
     { name = "screeninfo", marker = "sys_platform != 'darwin'", specifier = ">=0.8.1" },
 ]
 

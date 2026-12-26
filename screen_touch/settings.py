@@ -22,6 +22,9 @@ class Settings:
     frames: int = 3
     # Cursor smoothing, 1 (fast, shaky) to 10 (steady, slower).
     smoothing: int = 3
+    # The cursor stays still this long after a pinch starts. A pinch released
+    # within this time is a click; a longer one becomes a drag.
+    freeze_ms: int = 250
     # Names of the camera and screen used last time (the default answers).
     camera: str = ""
     screen: str = ""
@@ -31,6 +34,7 @@ class Settings:
         self.open_thr = min(max(self.open_thr, self.close_thr + MIN_GAP), 1.0)
         self.frames = min(max(int(self.frames), 1), 10)
         self.smoothing = min(max(int(self.smoothing), 1), 10)
+        self.freeze_ms = min(max(int(self.freeze_ms), 0), 2000)
 
     @classmethod
     def load(cls, path: Path = SETTINGS_PATH) -> "Settings":

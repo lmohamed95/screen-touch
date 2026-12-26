@@ -10,7 +10,7 @@ Built with OpenCV and the MediaPipe Tasks hand landmarker.
 | --- | --- | --- |
 | 1 | Hand tracking and the live pinch value. | Done |
 | 2 | Calibration (4 corners, homography) and cursor movement. | Done |
-| 3 | Click and drag. | Not started |
+| 3 | Click and drag. | Done |
 
 ## Run
 
@@ -63,6 +63,24 @@ The hand is only searched for inside the screen area plus a margin (the grey rec
 
 You can minimize the preview window. Tracking goes on, and the display is kept awake while the program runs.
 
+## Click and drag
+
+| Gesture | Result |
+| --- | --- |
+| Quick pinch (touch thumb and index, then release) | Click |
+| Two quick pinches at the same place | Double click (macOS only for now) |
+| Pinch and hold, move, then release | Drag: move a window, select text, move a slider |
+
+How it works:
+
+- When a pinch starts, the mouse button goes down at the place the cursor was just before your fingers began to close. The cursor then stays still for a short time (250 ms), so the click does not slip.
+- If you release within that time, it is a click. If you keep pinching, the cursor moves again with the button held down, which is a drag.
+- If your hand disappears during a drag, the button is released after a few frames. It is also released when you pause, recalibrate or quit.
+
+To change the freeze time, quit the program and edit `freeze_ms` in `settings.json`.
+
+To take back control at any time: move your hand out of the screen area and use the trackpad, press `space` in the preview window to pause, or press `Ctrl+C` in the terminal.
+
 ## Permissions
 
 The program detects your OS at startup and prints what to enable.
@@ -70,7 +88,7 @@ The program detects your OS at startup and prints what to enable.
 **macOS**
 
 - Camera: System Settings > Privacy & Security > Camera. Turn on the app you launch from (Terminal, iTerm or Visual Studio Code). The first run shows a prompt: click Allow, then run again.
-- Accessibility (to move the mouse): System Settings > Privacy & Security > Accessibility. Turn on the same app, then restart it. Until then the preview shows `MOUSE BLOCKED`.
+- Accessibility (to move and click the mouse): System Settings > Privacy & Security > Accessibility. Turn on the same app, then restart it. Until then the preview shows `MOUSE BLOCKED`.
 
 **Windows**
 
@@ -84,7 +102,7 @@ The program detects your OS at startup and prints what to enable.
 
 ## Debug preview
 
-- Top left: state (`OPEN`, `PINCHED`, `NO HAND`, `PAUSED`), the live pinch value, the current thresholds, and the mouse status (`CURSOR ON`, `NOT CALIBRATED`, `MOUSE BLOCKED`).
+- Top left: state (`OPEN`, `PINCHED`, `NO HAND`, `PAUSED`), the live pinch value, the current thresholds, and the mouse status (`CURSOR ON`, `BUTTON DOWN`, `DRAGGING`, `NOT CALIBRATED`, `MOUSE BLOCKED`).
 - Yellow outline: the calibrated screen. Grey rectangle: the area searched for the hand.
 - Top right: FPS.
 - Bottom left: the pinch value over the last few seconds, with the two threshold lines.

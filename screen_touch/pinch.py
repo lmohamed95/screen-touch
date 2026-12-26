@@ -13,6 +13,10 @@ INDEX_MCP = 5
 INDEX_TIP = 8
 PINKY_MCP = 17
 
+# While pinched, the hand may vanish for this many frames (a tracking glitch)
+# before the pinch is released.
+LOST_FRAMES = 5
+
 
 def pinch_ratio(pts: np.ndarray) -> float | None:
     """Thumb-tip to index-tip distance divided by hand size.
@@ -51,21 +55,28 @@ class PinchDetector:
         self.settings = settings
         self.pinched = False
         self._streak = 0
+        self._missing = 0
 
     def reset(self) -> str | None:
         """Forget the hand. Returns "up" if a pinch was in progress."""
         was_pinched = self.pinched
         self.pinched = False
         self._streak = 0
+        self._missing = 0
         return "up" if was_pinched else None
 
     def update(self, ratio: float | None) -> str | None:
         """Feed one frame. Returns "down", "up", or None when nothing changed.
 
-        Pass None when no hand is visible.
+        Pass None when no hand is visible. A pinch survives a few missing
+        frames, then it is released.
         """
         if ratio is None:
+            if self.pinched and self._missing < LOST_FRAMES:
+                self._missing += 1
+                return None
             return self.reset()
+        self._missing = 0
 
         s = self.settings
         if self.pinched:

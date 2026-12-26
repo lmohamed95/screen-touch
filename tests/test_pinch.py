@@ -3,6 +3,7 @@ import numpy as np
 from screen_touch.pinch import (
     INDEX_MCP,
     INDEX_TIP,
+    LOST_FRAMES,
     PINKY_MCP,
     THUMB_TIP,
     WRIST,
@@ -57,12 +58,20 @@ def test_values_between_thresholds_keep_the_state():
     assert not d.pinched
 
 
-def test_losing_the_hand_releases_the_pinch():
+def test_losing_the_hand_releases_the_pinch_after_a_short_wait():
     d = PinchDetector(Settings(frames=1))
     assert d.update(0.1) == "down"
+    assert feed(d, [None] * LOST_FRAMES) == [None] * LOST_FRAMES  # still held
     assert d.update(None) == "up"
     assert not d.pinched
     assert d.update(None) is None
+
+
+def test_a_short_tracking_glitch_keeps_the_pinch():
+    d = PinchDetector(Settings(frames=1))
+    assert d.update(0.1) == "down"
+    assert feed(d, [None, None, 0.1, None, 0.1]) == [None] * 5
+    assert d.pinched
 
 
 def test_settings_keep_open_above_close():

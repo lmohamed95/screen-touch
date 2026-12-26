@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+import platform
+import time
 
 import numpy as np
 
@@ -47,8 +49,55 @@ class OneEuroFilter:
         return self._x
 
 
-class Mouse:
-    """The real mouse pointer."""
+class MacMouse:
+    """The real mouse pointer on macOS, through Quartz events."""
+
+    # A second pinch this soon and this close to the first is a double click.
+    DOUBLE_CLICK_SECONDS = 0.6
+    DOUBLE_CLICK_PIXELS = 80
+
+    def __init__(self):
+        import Quartz
+
+        self._q = Quartz
+        self.pressed = False
+        self._pos = (0.0, 0.0)
+        self._clicks = 1
+        self._last_press = (-1e9, (0.0, 0.0))
+
+    def _post(self, kind: int, clicks: int | None = None) -> None:
+        q = self._q
+        event = q.CGEventCreateMouseEvent(None, kind, self._pos, q.kCGMouseButtonLeft)
+        if clicks is not None:
+            q.CGEventSetIntegerValueField(event, q.kCGMouseEventClickState, clicks)
+        q.CGEventPost(q.kCGHIDEventTap, event)
+
+    def move(self, x: float, y: float) -> None:
+        self._pos = (float(x), float(y))
+        # With the button held, macOS expects drag events instead of moves.
+        q = self._q
+        self._post(q.kCGEventLeftMouseDragged if self.pressed else q.kCGEventMouseMoved)
+
+    def press(self, x: float, y: float) -> None:
+        if self.pressed:
+            return
+        self._pos = (float(x), float(y))
+        last_time, last_pos = self._last_press
+        now = time.monotonic()
+        near = math.dist(self._pos, last_pos) <= self.DOUBLE_CLICK_PIXELS
+        self._clicks = 2 if near and now - last_time <= self.DOUBLE_CLICK_SECONDS else 1
+        self._last_press = (now, self._pos)
+        self._post(self._q.kCGEventLeftMouseDown, self._clicks)
+        self.pressed = True
+
+    def release(self) -> None:
+        if self.pressed:
+            self._post(self._q.kCGEventLeftMouseUp, self._clicks)
+            self.pressed = False
+
+
+class PynputMouse:
+    """The real mouse pointer on Windows and Linux."""
 
     def __init__(self):
         from pynput.mouse import Button, Controller
@@ -58,11 +107,11 @@ class Mouse:
         self.pressed = False
 
     def move(self, x: float, y: float) -> None:
-        # While the button is held, pynput sends this as a drag.
         self._controller.position = (int(round(x)), int(round(y)))
 
-    def press(self) -> None:
+    def press(self, x: float, y: float) -> None:
         if not self.pressed:
+            self.move(x, y)
             self._controller.press(self._left)
             self.pressed = True
 
@@ -70,3 +119,7 @@ class Mouse:
         if self.pressed:
             self._controller.release(self._left)
             self.pressed = False
+
+
+def make_mouse():
+    return MacMouse() if platform.system() == "Darwin" else PynputMouse()
