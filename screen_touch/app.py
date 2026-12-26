@@ -9,6 +9,7 @@ from collections import deque
 import cv2
 
 from . import debug_view, permissions
+from .cameras import pick_camera
 from .pinch import PinchDetector, pinch_ratio
 from .settings import Settings
 from .tracker import HandTracker
@@ -22,7 +23,7 @@ def parse_args() -> argparse.Namespace:
         prog="screen_touch",
         description="Control a projected screen with a finger pinch (Phase 1: tracking only).",
     )
-    parser.add_argument("--camera", type=int, default=0, help="camera index (default 0)")
+    parser.add_argument("--camera", type=int, default=None, help="camera index (skips the camera question)")
     parser.add_argument("--width", type=int, default=1280, help="requested camera width")
     parser.add_argument("--height", type=int, default=720, help="requested camera height")
     parser.add_argument("--no-window", action="store_true", help="print values instead of showing the preview")
@@ -51,12 +52,17 @@ def main() -> int:
     print(permissions.report())
     print()
 
-    cap = open_camera(args.camera, args.width, args.height)
+    settings = Settings.load()
+    camera_index, camera_name = pick_camera(args.camera, settings.camera)
+    print(f"Using camera {camera_index}: {camera_name}")
+    cap = open_camera(camera_index, args.width, args.height)
     if cap is None:
         print(permissions.camera_help())
         return 1
+    if args.camera is None:
+        settings.camera = camera_name
+        settings.save()
 
-    settings = Settings.load()
     tracker = HandTracker()
     detector = PinchDetector(settings)
     window = None if args.no_window else debug_view.DebugWindow(settings)

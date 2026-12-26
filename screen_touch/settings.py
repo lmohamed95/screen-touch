@@ -20,6 +20,8 @@ class Settings:
     close_thr: float = 0.25  # below this for `frames` frames -> pinched
     open_thr: float = 0.40  # above this for `frames` frames -> open
     frames: int = 3
+    # Name of the camera used last time (the default answer when asked).
+    camera: str = ""
 
     def normalize(self) -> None:
         self.close_thr = min(max(self.close_thr, 0.0), 1.0 - MIN_GAP)
@@ -36,8 +38,12 @@ class Settings:
         if isinstance(data, dict):
             for f in fields(cls):
                 value = data.get(f.name)
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    setattr(settings, f.name, type(getattr(settings, f.name))(value))
+                default = getattr(settings, f.name)
+                if isinstance(default, str):
+                    if isinstance(value, str):
+                        setattr(settings, f.name, value)
+                elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                    setattr(settings, f.name, type(default)(value))
         settings.normalize()
         return settings
 

@@ -95,5 +95,5 @@ def camera_help() -> str:
         "  1. Enable the camera permission listed above. If a prompt just\n"
         "     appeared, click Allow and run again.\n"
         "  2. Close other apps that use the camera (Zoom, Teams, a browser tab).\n"
-        "  3. Try another camera with --camera 1 (on a Mac, index 0 can be an iPhone)."
+        "  3. Run again and pick another camera."
     )

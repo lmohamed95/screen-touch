@@ -22,11 +22,22 @@ uv run python -m screen_touch
 
 The first run downloads the hand model (about 8 MB) into `models/`.
 
+If more than one camera is connected (for example the laptop camera and an iPhone), the program lists them and asks which one to use:
+
+```
+Cameras:
+  0: iPhone Camera
+  1: FaceTime HD Camera
+Which camera? [1]:
+```
+
+Type the number and press Enter. Pressing Enter alone picks the camera you used last time. Camera names are shown on macOS; on Windows and Linux they appear as `Camera 0`, `Camera 1`.
+
 Options:
 
 | Option | Meaning |
 | --- | --- |
-| `--camera 1` | Use another camera. On a Mac, index 0 can be an iPhone. |
+| `--camera 1` | Use this camera index and skip the question. |
 | `--width 1280 --height 720` | Requested camera resolution. |
 | `--no-window` | Print the values in the terminal instead of showing the preview. |
 
