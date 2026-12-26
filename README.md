@@ -48,10 +48,20 @@ Options:
 
 Calibration tells the program where the screen is in the camera picture. The program asks for it at startup when the screen is not calibrated yet. Press `r` in the preview window to do it again.
 
-1. A page with 4 round targets fills the screen. The camera picture is shown in the middle.
+1. A page with 4 round targets fills the screen. The camera picture is shown in the middle, with your hand drawn on it when it is seen.
 2. Point the camera so it sees all 4 targets.
-3. In the camera picture, click the targets in order: 1 (top left), 2 (top right), 3 (bottom right), 4 (bottom left).
-4. Press `Enter` to save. Press `r` to start again, or `Esc` to cancel.
+3. Record the targets in order: 1 (top left), 2 (top right), 3 (bottom right), 4 (bottom left). For each one, either:
+   - go to the screen, pinch on the target and hold for about a second, or
+   - click the target in the camera picture with the mouse. A magnifier under the pointer helps you aim.
+4. The calibration saves by itself 3 seconds after the 4th target. Press `r` to start again, or `Esc` to cancel.
+
+What you see while calibrating:
+
+- The target to do next pulses in yellow. A green ring fills around it while you hold a pinch.
+- A beep and a green tick confirm each recorded target.
+- The line under the title shows the hand state: `Hand: not seen`, `Hand: seen   pinch 0.52`, `Hold still... 60%`, or `Recorded. Open your hand.`
+
+Pinching on the targets is the better way when your hand is detected at the screen: the calibration is then made where your hand really is. If the page says `Hand: not seen` when you stand at the screen, use the mouse.
 
 The result is saved to `calibration.json`. It is reused as long as the camera, its resolution and the screen stay the same. Calibrate again whenever the camera or the screen moves.
 

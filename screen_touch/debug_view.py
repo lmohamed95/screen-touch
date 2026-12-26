@@ -9,9 +9,8 @@ import cv2
 import numpy as np
 
 from .calibration import Calibration
-from .pinch import INDEX_TIP, THUMB_TIP, pinch_point
+from .hand_drawing import draw_hand
 from .settings import Settings
-from .tracker import HAND_CONNECTIONS
 
 WINDOW = "screen touch - debug"
 
@@ -59,8 +58,6 @@ def draw(
     """Draws the debug overlay onto `frame` (in place) and returns it."""
     h, w = frame.shape[:2]
     k = h / 720.0  # scale everything with the frame size
-    colour = RED if pinched else GREEN
-
     if calibration is not None:
         # The calibrated screen (yellow) and the area searched for the hand (grey).
         quad = np.array(calibration.camera_points, np.int32)
@@ -69,17 +66,7 @@ def draw(
         cv2.rectangle(frame, (x0, y0), (x1 - 1, y1 - 1), GREY, max(1, round(1 * k)))
 
     if pts is not None:
-        p = pts.astype(int)
-        for a, b in HAND_CONNECTIONS:
-            cv2.line(frame, tuple(p[a]), tuple(p[b]), GREY, max(1, round(2 * k)), cv2.LINE_AA)
-        for x, y in p:
-            cv2.circle(frame, (int(x), int(y)), max(2, round(4 * k)), WHITE, -1, cv2.LINE_AA)
-        # The pinch itself: thumb tip, index tip, and the point the cursor will follow.
-        cv2.line(frame, tuple(p[THUMB_TIP]), tuple(p[INDEX_TIP]), colour, max(2, round(3 * k)), cv2.LINE_AA)
-        for i in (THUMB_TIP, INDEX_TIP):
-            cv2.circle(frame, tuple(p[i]), round(8 * k), colour, -1, cv2.LINE_AA)
-        mid = tuple(pinch_point(pts).astype(int))
-        cv2.circle(frame, mid, round(10 * k), YELLOW, max(2, round(2 * k)), cv2.LINE_AA)
+        draw_hand(frame, pts, pinched, k)
 
     # Status panel, top left.
     if paused:

@@ -84,3 +84,30 @@ def test_filter_reset_forgets_the_old_position():
     f((0, 0), 0.0)
     f.reset()
     assert tuple(f((900, 900), 5.0)) == (900, 900)
+
+
+def test_pinch_hold_reports_once_after_a_steady_hold():
+    from screen_touch.calibration import PinchHold
+
+    h = PinchHold(hold_seconds=0.8, max_move=25)
+    assert h.update((100, 100), True, 0.0) is None
+    assert h.update((102, 99), True, 0.4) is None
+    assert 0.4 < h.progress < 0.6
+    assert h.update((101, 101), True, 0.85) == (101.0, 100.0)  # median of the hold
+    # Still pinching: nothing more until the hand opens.
+    assert h.update((101, 101), True, 2.0) is None
+    assert h.update((101, 101), False, 2.1) is None
+    assert h.update((300, 300), True, 2.2) is None
+    assert h.update((300, 300), True, 3.1) == (300.0, 300.0)
+
+
+def test_pinch_hold_restarts_when_the_hand_moves_or_opens():
+    from screen_touch.calibration import PinchHold
+
+    h = PinchHold(hold_seconds=0.8, max_move=25)
+    h.update((100, 100), True, 0.0)
+    assert h.update((200, 100), True, 0.7) is None  # moved: the count starts again
+    assert h.update((200, 100), True, 0.9) is None
+    assert h.update((200, 100), False, 1.0) is None  # opened
+    assert h.progress == 0.0
+    assert h.update(None, True, 1.1) is None  # hand not seen

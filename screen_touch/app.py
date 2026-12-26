@@ -31,8 +31,11 @@ CALIBRATION_HELP = """
 Calibration:
   1. A page with 4 round targets fills the screen, with the camera picture in the middle.
   2. Point the camera so it sees all 4 targets.
-  3. In the camera picture, click the targets in order: 1, 2, 3, 4.
-  4. Press Enter to save. Press r to start again, Esc to cancel.
+  3. For each target in order (1, 2, 3, 4), do one of these:
+       - go to the screen, pinch on the target and hold until you hear a beep, or
+       - click the target in the camera picture with the mouse.
+  4. It saves by itself 3 seconds after the 4th target.
+     Press r to start again, Esc to cancel.
 """
 
 
@@ -72,6 +75,8 @@ def setup_calibration(
     frame_size: tuple[int, int],
     screen: Screen,
     interactive: bool,
+    tracker: HandTracker,
+    settings: Settings,
 ) -> Calibration | None:
     """Loads the saved calibration or asks to make a new one."""
     saved = Calibration.load()
@@ -88,7 +93,7 @@ def setup_calibration(
         return saved
 
     print(CALIBRATION_HELP)
-    return run_calibration(cap, camera, screen) or saved
+    return run_calibration(cap, camera, screen, tracker, settings) or saved
 
 
 def mouse_allowed() -> bool:
@@ -123,12 +128,15 @@ def main() -> int:
 
         macos.keep_awake()
 
+    tracker = HandTracker()
     screen = pick_screen(settings.screen)
     calibration = None
     if screen is not None:
         print(f"Using screen: {screen.label()}")
         settings.screen = screen.name
-        calibration = setup_calibration(cap, camera_name, frame_size, screen, interactive)
+        calibration = setup_calibration(
+            cap, camera_name, frame_size, screen, interactive, tracker, settings
+        )
     settings.save()
 
     mouse = None if args.no_mouse else make_mouse()
@@ -137,7 +145,6 @@ def main() -> int:
         macos.request_accessibility()  # shows the system prompt
         print("\nThe mouse is blocked until you allow Accessibility (see above), then restart.\n")
 
-    tracker = HandTracker()
     detector = PinchDetector(settings)
     smoother = OneEuroFilter()
     gesture = ClickDrag(mouse, settings) if mouse is not None else None
@@ -231,7 +238,7 @@ def main() -> int:
                     if gesture is not None:
                         gesture.cancel()
                     detector.reset()
-                    calibration = run_calibration(cap, camera_name, screen) or calibration
+                    calibration = run_calibration(cap, camera_name, screen, tracker, settings) or calibration
                     smoother.reset()
                     last_time = time.perf_counter()
             elif now - last_print >= 0.5:
