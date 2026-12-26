@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Downloaded on first run.
+models/*.task
+
+# Per-machine state.
+settings.json
+calibration.json

@@ -1,0 +1,17 @@
+[project]
+name = "screen-touch"
+version = "0.1.0"
+description = "Control a projected screen with a finger pinch, using a webcam."
+requires-python = ">=3.10,<3.15"
+dependencies = [
+    "mediapipe>=1.5,<2",
+    "opencv-contrib-python>=4.10",
+    "numpy",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
