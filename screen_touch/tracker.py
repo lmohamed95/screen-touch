@@ -59,8 +59,21 @@ class HandTracker:
         self._landmarker = mp.tasks.vision.HandLandmarker.create_from_options(options)
         self._last_ts = -1
 
-    def detect(self, frame_bgr: np.ndarray) -> np.ndarray | None:
-        """Returns a (21, 2) float array of pixel coordinates, or None."""
+    def detect(
+        self,
+        frame_bgr: np.ndarray,
+        crop: tuple[int, int, int, int] | None = None,
+    ) -> np.ndarray | None:
+        """Returns a (21, 2) float array of pixel coordinates, or None.
+
+        `crop` is (x0, y0, x1, y1). Only that part of the frame is searched,
+        which makes a distant hand larger for the model and ignores people
+        outside it. The returned coordinates are still in the full frame.
+        """
+        x0 = y0 = 0
+        if crop is not None:
+            x0, y0, x1, y1 = crop
+            frame_bgr = frame_bgr[y0:y1, x0:x1]
         h, w = frame_bgr.shape[:2]
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
@@ -73,7 +86,7 @@ class HandTracker:
         if not result.hand_landmarks:
             return None
         return np.array(
-            [(lm.x * w, lm.y * h) for lm in result.hand_landmarks[0]],
+            [(lm.x * w + x0, lm.y * h + y0) for lm in result.hand_landmarks[0]],
             dtype=np.float32,
         )
 

@@ -8,8 +8,8 @@ Built with OpenCV and the MediaPipe Tasks hand landmarker.
 
 | Phase | What it does | State |
 | --- | --- | --- |
-| 1 | Hand tracking and the live pinch value. No mouse control. | Done |
-| 2 | Calibration (4 corners, homography) and cursor movement. | Not started |
+| 1 | Hand tracking and the live pinch value. | Done |
+| 2 | Calibration (4 corners, homography) and cursor movement. | Done |
 | 3 | Click and drag. | Not started |
 
 ## Run
@@ -33,6 +33,8 @@ Which camera? [1]:
 
 Type the number and press Enter. Pressing Enter alone picks the camera you used last time. Camera names are shown on macOS; on Windows and Linux they appear as `Camera 0`, `Camera 1`.
 
+If more than one screen is connected, it also asks which screen you want to control.
+
 Options:
 
 | Option | Meaning |
@@ -40,6 +42,26 @@ Options:
 | `--camera 1` | Use this camera index and skip the question. |
 | `--width 1280 --height 720` | Requested camera resolution. |
 | `--no-window` | Print the values in the terminal instead of showing the preview. |
+| `--no-mouse` | Track only. Never move the mouse. |
+
+## Calibration
+
+Calibration tells the program where the screen is in the camera picture. The program asks for it at startup when the screen is not calibrated yet. Press `r` in the preview window to do it again.
+
+1. A page with 4 round targets fills the screen. The camera picture is shown in the middle.
+2. Point the camera so it sees all 4 targets.
+3. In the camera picture, click the targets in order: 1 (top left), 2 (top right), 3 (bottom right), 4 (bottom left).
+4. Press `Enter` to save. Press `r` to start again, or `Esc` to cancel.
+
+The result is saved to `calibration.json`. It is reused as long as the camera, its resolution and the screen stay the same. Calibrate again whenever the camera or the screen moves.
+
+## Cursor
+
+After calibration, the mouse pointer follows the midpoint between your thumb tip and index tip while your hand is over the screen. When no hand is over the screen, the pointer is left alone, so you can use the trackpad as usual.
+
+The hand is only searched for inside the screen area plus a margin (the grey rectangle in the preview). This makes a distant hand larger for the model and ignores people elsewhere in the picture. Only one hand is tracked.
+
+You can minimize the preview window. Tracking goes on, and the display is kept awake while the program runs.
 
 ## Permissions
 
@@ -48,7 +70,7 @@ The program detects your OS at startup and prints what to enable.
 **macOS**
 
 - Camera: System Settings > Privacy & Security > Camera. Turn on the app you launch from (Terminal, iTerm or Visual Studio Code). The first run shows a prompt: click Allow, then run again.
-- Accessibility (from Phase 2, to move the mouse): System Settings > Privacy & Security > Accessibility. Turn on the same app, then restart it.
+- Accessibility (to move the mouse): System Settings > Privacy & Security > Accessibility. Turn on the same app, then restart it. Until then the preview shows `MOUSE BLOCKED`.
 
 **Windows**
 
@@ -62,7 +84,8 @@ The program detects your OS at startup and prints what to enable.
 
 ## Debug preview
 
-- Top left: state (`OPEN`, `PINCHED`, `NO HAND`, `PAUSED`), the live pinch value, and the current thresholds.
+- Top left: state (`OPEN`, `PINCHED`, `NO HAND`, `PAUSED`), the live pinch value, the current thresholds, and the mouse status (`CURSOR ON`, `NOT CALIBRATED`, `MOUSE BLOCKED`).
+- Yellow outline: the calibrated screen. Grey rectangle: the area searched for the hand.
 - Top right: FPS.
 - Bottom left: the pinch value over the last few seconds, with the two threshold lines.
 - On the hand: all 21 landmarks. The thumb tip and index tip are highlighted. The yellow ring is the midpoint the cursor will follow.
@@ -74,6 +97,7 @@ Sliders (at the top of the window):
 | `close x100` | The hand becomes pinched when the value stays below this. 25 means 0.25. |
 | `open x100` | The hand becomes open when the value stays above this. Always kept above `close`. |
 | `frames` | How many frames in a row are needed before the state changes. |
+| `smoothing` | Cursor smoothing, from 1 (fast, shaky) to 10 (steady, slower). |
 
 Slider values are saved to `settings.json` when you quit.
 
@@ -81,7 +105,8 @@ Hotkeys (click the preview window first):
 
 | Key | Action |
 | --- | --- |
-| `space` or `p` | Pause or resume tracking |
+| `space` or `p` | Pause or resume (the mouse is left alone while paused) |
+| `r` | Calibrate again |
 | `q` or `Esc` | Quit |
 
 ## How the pinch value works

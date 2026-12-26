@@ -52,7 +52,7 @@ def report() -> str:
                 "    System Settings > Privacy & Security > Camera",
                 f"    Turn on {app}.",
                 "    The first run shows a prompt. Click Allow, then run again.",
-                f"  Accessibility (needed from Phase 2, to move the mouse): {status}",
+                f"  Accessibility (needed to move the mouse): {status}",
                 "    System Settings > Privacy & Security > Accessibility",
                 f"    Turn on {app}, then restart that app.",
             ]
@@ -65,7 +65,7 @@ def report() -> str:
                 "  Camera (needed now):",
                 "    Settings > Privacy & security > Camera",
                 '    Turn on "Camera access" and "Let desktop apps access your camera".',
-                "  Mouse control (from Phase 2): no permission needed.",
+                "  Mouse control: no permission needed.",
                 "    Windows running as administrator can only be controlled if",
                 "    this program also runs as administrator.",
             ]
@@ -77,7 +77,7 @@ def report() -> str:
         "  Camera (needed now):",
         "    Your user must be able to read /dev/video*. If the camera does not",
         "    open, run: sudo usermod -aG video $USER  (then log out and back in)",
-        "  Mouse control (from Phase 2):",
+        "  Mouse control:",
         "    Works on X11 without extra permissions.",
     ]
     if session == "wayland":

@@ -7,6 +7,8 @@ dependencies = [
     "mediapipe>=1.5,<2",
     "opencv-contrib-python>=4.10",
     "numpy",
+    "pynput>=1.8.2",
+    "screeninfo>=0.8.1 ; sys_platform != 'darwin'",
 ]
 
 [dependency-groups]

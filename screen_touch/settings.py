@@ -20,13 +20,17 @@ class Settings:
     close_thr: float = 0.25  # below this for `frames` frames -> pinched
     open_thr: float = 0.40  # above this for `frames` frames -> open
     frames: int = 3
-    # Name of the camera used last time (the default answer when asked).
+    # Cursor smoothing, 1 (fast, shaky) to 10 (steady, slower).
+    smoothing: int = 3
+    # Names of the camera and screen used last time (the default answers).
     camera: str = ""
+    screen: str = ""
 
     def normalize(self) -> None:
         self.close_thr = min(max(self.close_thr, 0.0), 1.0 - MIN_GAP)
         self.open_thr = min(max(self.open_thr, self.close_thr + MIN_GAP), 1.0)
         self.frames = min(max(int(self.frames), 1), 10)
+        self.smoothing = min(max(int(self.smoothing), 1), 10)
 
     @classmethod
     def load(cls, path: Path = SETTINGS_PATH) -> "Settings":
